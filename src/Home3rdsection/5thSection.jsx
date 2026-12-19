@@ -53,8 +53,9 @@ export default function LoveStories() {
           </div>
 
           <p className="mt-6 font-serif text-2xl italic leading-relaxed text-[#244F42] md:text-3xl">
-            "Everything felt effortless. We found the perfect people who
-            understood our dream and made our special day truly magical."
+            &ldquo;Everything felt effortless. We found the perfect people who
+            understood our dream and made our special day truly
+            magical.&rdquo;
           </p>
 
           <div className="mt-9 border-t border-[#244F42]/15 pt-6">

@@ -120,7 +120,7 @@ export default function LoginPage() {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/user/dashboard",
+        callbackURL: "/api/auth/redirect",
       });
     } catch (err) {
       console.error("Google login error:", err);
@@ -266,7 +266,7 @@ export default function LoginPage() {
         </button>
 
         <p className="mt-8 text-center text-sm text-gray-500">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             href="/register"
             className="font-bold text-[#b64f68] hover:underline"

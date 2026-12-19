@@ -1,9 +1,82 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, ShieldCheck, UserRound } from "lucide-react";
+import { Loader2, Mail, Save, ShieldCheck, UserRound } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import ProfilePhotoEditor from "@/Components/ProfilePhotoEditor";
+import { authClient } from "@/lib/auth-client";
 
 export default function ProfilePage() {
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+
+  const [photo, setPhoto] = useState({ file: null, removed: false });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      if (photo.file) {
+        // Upload the cropped photo to ImgBB first
+        const photoData = new FormData();
+        photoData.append("image", photo.file, "profile-photo.jpg");
+
+        const uploadResponse = await fetch("/api/profile/upload", {
+          method: "POST",
+          body: photoData,
+        });
+
+        const uploadResult = await uploadResponse.json().catch(() => ({}));
+
+        if (!uploadResponse.ok || !uploadResult.success) {
+          throw new Error(uploadResult.message || "Photo upload failed");
+        }
+
+        const { error: updateError } = await authClient.updateUser({
+          image: uploadResult.imageUrl,
+        });
+
+        if (updateError) {
+          throw new Error(updateError.message || "Photo update failed");
+        }
+      } else if (photo.removed) {
+        const { error: updateError } = await authClient.updateUser({
+          image: "",
+        });
+
+        if (updateError) {
+          throw new Error(updateError.message || "Photo update failed");
+        }
+      }
+
+      setPhoto({ file: null, removed: false });
+      setSuccess("Profile photo updated successfully!");
+
+      router.refresh();
+    } catch (err) {
+      setError(err.message || "Failed to update profile photo");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (isPending) {
+    return (
+      <div className="flex justify-center py-20">
+        <Loader2 className="animate-spin text-rose-600" size={35} />
+      </div>
+    );
+  }
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 15 }}
@@ -32,6 +105,11 @@ export default function ProfilePage() {
         </div>
 
         <div className="space-y-5">
+          <ProfilePhotoEditor
+            initialImage={user?.image || ""}
+            onChange={setPhoto}
+          />
+
           <div>
             <label className="mb-2 block text-sm font-semibold text-gray-700">
               Full Name
@@ -44,6 +122,7 @@ export default function ProfilePage() {
               />
               <input
                 type="text"
+                value={user?.name || ""}
                 placeholder="Your full name"
                 disabled
                 className="w-full rounded-xl border border-rose-100 bg-rose-50/50 py-3 pl-11 pr-4 text-sm text-gray-600 outline-none"
@@ -63,6 +142,7 @@ export default function ProfilePage() {
               />
               <input
                 type="email"
+                value={user?.email || ""}
                 placeholder="Your email address"
                 disabled
                 className="w-full rounded-xl border border-rose-100 bg-rose-50/50 py-3 pl-11 pr-4 text-sm text-gray-600 outline-none"
@@ -73,9 +153,38 @@ export default function ProfilePage() {
           <div className="flex items-start gap-3 rounded-xl bg-rose-50 p-4">
             <ShieldCheck size={20} className="mt-0.5 shrink-0 text-rose-600" />
             <p className="text-xs leading-6 text-rose-800">
-              Your account information is protected. Profile editing and saving
-              will be connected to your authentication system in the next step.
+              Your account information is protected. You can update or remove
+              your profile photo here; your name and email come from your
+              sign-in account.
             </p>
+          </div>
+
+          {error && (
+            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+              {success}
+            </p>
+          )}
+
+          <div className="border-t border-rose-100 pt-5">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 py-3.5 font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-8"
+            >
+              {saving ? (
+                <Loader2 size={19} className="animate-spin" />
+              ) : (
+                <Save size={19} />
+              )}
+              Save Changes
+            </button>
           </div>
         </div>
       </div>

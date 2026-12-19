@@ -1,3 +1,6 @@
+import { Loader2 } from "lucide-react";
+import { Suspense } from "react";
+
 import AllServices from "@/Components/services/AllServices";
 
 export const metadata = {
@@ -6,5 +9,15 @@ export const metadata = {
 };
 
 export default function AllServicesPage() {
-  return <AllServices />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <Loader2 size={40} className="animate-spin text-rose-500" />
+        </div>
+      }
+    >
+      <AllServices />
+    </Suspense>
+  );
 }

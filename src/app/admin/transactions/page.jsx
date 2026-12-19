@@ -1,7 +1,8 @@
 "use client";
 
 import { CheckCircle2, CreditCard, RefreshCw, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
@@ -10,7 +11,7 @@ export default function TransactionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -37,12 +38,12 @@ export default function TransactionsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, status]);
 
   useEffect(() => {
     const timer = setTimeout(fetchTransactions, 350);
     return () => clearTimeout(timer);
-  }, [search, status]);
+  }, [fetchTransactions]);
 
   const formatDate = (date) => {
     if (!date) return "—";
@@ -227,9 +228,11 @@ export default function TransactionsPage() {
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         {transaction.vendorImage ? (
-                          <img
+                          <Image
                             src={transaction.vendorImage}
                             alt={transaction.vendorName}
+                            width={44}
+                            height={44}
                             className="h-11 w-11 rounded-full object-cover"
                           />
                         ) : (

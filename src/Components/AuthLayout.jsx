@@ -2,14 +2,10 @@
 
 import { CalendarHeart, Camera, Heart, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function AuthLayout({ children, page = "login" }) {
-  const [currentYear, setCurrentYear] = useState(null);
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const [currentYear] = useState(() => new Date().getFullYear());
   const isRegister = page === "register";
 
   return (

@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   ArrowRight,
@@ -102,32 +102,55 @@ export default function UserDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
+    const response = await fetch("/api/user/dashboard", {
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load dashboard");
+    }
+
+    return data;
+  }, []);
+
+  const fetchDashboard = useCallback(async () => {
     try {
-      setLoading(true);
+      const data = await loadDashboard();
       setError("");
-
-      const response = await fetch("/api/user/dashboard", {
-        cache: "no-store",
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to load dashboard");
-      }
-
       setDashboard(data);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadDashboard]);
 
   useEffect(() => {
-    fetchDashboard();
-  }, []);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const data = await loadDashboard();
+        if (!cancelled) {
+          setError("");
+          setDashboard(data);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadDashboard]);
 
   if (loading) {
     return (
@@ -197,7 +220,7 @@ export default function UserDashboardPage() {
           </p>
 
           <Link
-            href="/vendors"
+            href="/all-services"
             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-rose-700 shadow-lg transition hover:-translate-y-1 hover:bg-rose-50"
           >
             Explore Vendors
@@ -344,7 +367,7 @@ export default function UserDashboardPage() {
             </p>
 
             <Link
-              href="/vendors"
+              href="/all-services"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700"
             >
               Find Vendors
@@ -388,7 +411,7 @@ export default function UserDashboardPage() {
             </p>
 
             <Link
-              href="/vendors"
+              href="/all-services"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white hover:bg-rose-700"
             >
               Explore Vendors
@@ -445,8 +468,8 @@ export default function UserDashboardPage() {
                     </td>
 
                     <td className="px-6 py-5 text-sm font-bold text-rose-700">
-                      {booking.price != null
-                        ? `৳${Number(booking.price).toLocaleString("en-BD")}`
+                      {(booking.servicePrice ?? booking.price) != null
+                        ? `৳${Number(booking.servicePrice ?? booking.price).toLocaleString("en-BD")}`
                         : "N/A"}
                     </td>
 
@@ -475,7 +498,7 @@ export default function UserDashboardPage() {
         </div>
 
         <Link
-          href="/vendors"
+          href="/all-services"
           className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#244F42] transition hover:-translate-y-1"
         >
           Browse Vendors

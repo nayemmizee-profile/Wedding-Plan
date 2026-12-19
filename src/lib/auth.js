@@ -4,8 +4,9 @@ import { admin } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
 
-// MongoDB URL
-const mongoUrl = process.env.MONGODB_UR_STRING;
+// MongoDB URL (MONGODB_UR_STRING is the name already used in .env)
+const mongoUrl =
+  process.env.MONGODB_UR_STRING || process.env.MONGODB_URI;
 
 if (!mongoUrl) {
   throw new Error("MONGODB_UR_STRING is missing.");

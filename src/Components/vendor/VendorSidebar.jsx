@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 const menuItems = [
@@ -46,6 +46,7 @@ const menuItems = [
 
 export default function VendorSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
 
   const sidebarContent = (
@@ -114,7 +115,8 @@ export default function VendorSidebar() {
         <button
           onClick={() =>
             authClient.signOut().then(() => {
-              window.location.href = "/login";
+              router.push("/login");
+              router.refresh();
             })
           }
           className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-400 transition hover:bg-red-500/10 hover:text-red-400"

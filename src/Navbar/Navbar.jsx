@@ -257,8 +257,8 @@ function NavbarContent() {
                   <Link
                     href={
                       accountType === "vendor"
-                        ? "/vendor/dashboard"
-                        : "/profile"
+                        ? "/vendor/dashboard/profile"
+                        : "/user/profile"
                     }
                     onClick={() => setProfileOpen(false)}
                     className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-700 transition hover:bg-rose-50 hover:text-rose-600"
@@ -369,7 +369,9 @@ function NavbarContent() {
               <>
                 <Link
                   href={
-                    accountType === "vendor" ? "/vendor/dashboard" : "/profile"
+                    accountType === "vendor"
+                      ? "/vendor/dashboard/profile"
+                      : "/user/profile"
                   }
                   onClick={closeMenu}
                   className="flex items-center justify-center gap-2 rounded-full border border-rose-200 px-5 py-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"

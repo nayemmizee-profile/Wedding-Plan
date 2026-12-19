@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RefreshCw, Search, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const parseResponse = async (response) => {
   const text = await response.text();
@@ -34,7 +34,7 @@ export default function ManageServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchServices = async () => {
+  const fetchServices = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -50,23 +50,17 @@ export default function ManageServicesPage() {
 
       const result = await parseResponse(response);
       setServices(result.data || []);
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to fetch services");
-      }
-
-      setServices(result.data);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, status]);
 
   useEffect(() => {
     const timer = setTimeout(fetchServices, 350);
     return () => clearTimeout(timer);
-  }, [search, status]);
+  }, [fetchServices]);
 
   const updateService = async (id, action, body = {}) => {
     try {

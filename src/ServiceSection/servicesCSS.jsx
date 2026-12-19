@@ -38,8 +38,9 @@ export default function HomeCTA() {
             </h2>
 
             <p className="mt-7 max-w-lg text-sm leading-8 text-[#806B68] sm:text-base">
-              Your wedding day is more than an event. It's a beautiful memory
-              you'll cherish forever. Discover extraordinary venues, talented
+              Your wedding day is more than an event. It&apos;s a beautiful
+              memory you&apos;ll cherish forever. Discover extraordinary
+              venues, talented
               photographers and trusted wedding professionals to make your dream
               celebration come true.
             </p>
@@ -119,7 +120,7 @@ export default function HomeCTA() {
               <Flower2 size={22} className="mx-auto mb-3 text-[#B77C83]" />
 
               <p className="font-serif text-2xl italic text-[#684D4D]">
-                "Together is a beautiful place to be."
+                &ldquo;Together is a beautiful place to be.&rdquo;
               </p>
 
               <p className="mt-3 text-[10px] font-semibold uppercase tracking-[3px] text-[#A77C7B]">

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const ideas = [
@@ -54,9 +55,11 @@ export default function WeddingInspiration() {
               className="group"
             >
               <div className="overflow-hidden rounded-2xl">
-                <img
+                <Image
                   src={`https://images.unsplash.com/${item.image}?w=900`}
                   alt={item.title}
+                  width={900}
+                  height={600}
                   className="h-72 w-full object-cover transition duration-700 group-hover:scale-110"
                 />
               </div>

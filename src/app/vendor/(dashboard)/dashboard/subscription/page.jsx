@@ -70,7 +70,26 @@ export default function SubscriptionPage() {
     try {
       setUpgrading(true);
 
-      alert("Payment gateway integration is not connected yet.");
+      const response = await fetch("/api/checkout_sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Payment initialization failed");
+      }
+
+      if (!data.url) {
+        throw new Error("Stripe Checkout URL missing");
+      }
+
+      window.location.href = data.url;
+    } catch (error) {
+      alert(error.message || "Something went wrong!");
     } finally {
       setUpgrading(false);
     }

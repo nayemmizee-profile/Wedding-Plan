@@ -1,10 +1,12 @@
 import { auth } from "@/lib/auth";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 export async function GET(request) {
+  // Keep OUTSIDE try...catch so Cache Components prerender bailout works
+  await connection();
+
   try {
     // 1. Get logged-in session
-
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -26,38 +28,55 @@ export async function GET(request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Only vendors can access bookings",
+          message: "Only vendors can access this dashboard",
         },
         { status: 403 },
       );
     }
 
-    // 3. Get status from frontend URL
-    const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status") || "all";
+    // 3. Send request to Express backend
+    const apiUrl = (
+      process.env.API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      ""
+    ).replace(/\/$/, "");
 
-    // 4. Send request to Express backend
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/vendor/bookings?status=${encodeURIComponent(status)}`,
-      {
-        method: "GET",
-        headers: {
-          "x-internal-secret": process.env.INTERNAL_API_SECRET,
-          "x-user-id": user.id,
-          "x-user-email": user.email,
-          "x-user-account-type": user.accountType,
-        },
-        cache: "no-store",
+    if (!apiUrl) {
+      return NextResponse.json(
+        { success: false, message: "Backend API URL is missing" },
+        { status: 500 },
+      );
+    }
+
+    const response = await fetch(`${apiUrl}/vendor/dashboard`, {
+      method: "GET",
+      headers: {
+        "x-internal-secret": process.env.INTERNAL_API_SECRET,
+        "x-user-id": user.id,
+        "x-user-email": user.email,
+        "x-user-account-type": user.accountType,
       },
-    );
+      cache: "no-store",
+    });
 
-    const data = await response.json();
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      return NextResponse.json(
+        { success: false, message: "Backend returned an invalid response" },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json(data, {
       status: response.status,
     });
   } catch (error) {
-    console.error("Vendor Bookings Route Error:", error);
+    console.error("Vendor Dashboard Route Error:", error);
 
     return NextResponse.json(
       {

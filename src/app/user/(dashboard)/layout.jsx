@@ -13,7 +13,10 @@ async function UserLayoutContent({ children }) {
     redirect("/login");
   }
 
-  if (session.user.role?.toLowerCase() !== "user") {
+  const accountType =
+    session.user.accountType || session.user.role?.toLowerCase();
+
+  if (accountType !== "user") {
     redirect("/vendor/dashboard");
   }
 

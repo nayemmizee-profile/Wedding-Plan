@@ -1,7 +1,35 @@
 "use client";
 
 import { Ban, Eye, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const parseResponse = async (response) => {
+  const text = await response.text();
+
+  if (!text) {
+    throw new Error(
+      `Server returned empty response. HTTP Status: ${response.status}`,
+    );
+  }
+
+  let result;
+
+  try {
+    result = JSON.parse(text);
+  } catch {
+    console.error("Invalid API Response:", text);
+
+    throw new Error(
+      `Server returned invalid JSON. HTTP Status: ${response.status}`,
+    );
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || `Request failed: ${response.status}`);
+  }
+
+  return result;
+};
 
 export default function ManageUsersPage() {
   const [users, setUsers] = useState([]);
@@ -16,35 +44,7 @@ export default function ManageUsersPage() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
 
-  const parseResponse = async (response) => {
-    const text = await response.text();
-
-    if (!text) {
-      throw new Error(
-        `Server returned empty response. HTTP Status: ${response.status}`,
-      );
-    }
-
-    let result;
-
-    try {
-      result = JSON.parse(text);
-    } catch {
-      console.error("Invalid API Response:", text);
-
-      throw new Error(
-        `Server returned invalid JSON. HTTP Status: ${response.status}`,
-      );
-    }
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || `Request failed: ${response.status}`);
-    }
-
-    return result;
-  };
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -76,7 +76,7 @@ export default function ManageUsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, role, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -84,7 +84,7 @@ export default function ManageUsersPage() {
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [search, role, page]);
+  }, [fetchUsers]);
 
   const handleBlock = async (user) => {
     const blocked = Boolean(user.banned);
@@ -220,7 +220,7 @@ export default function ManageUsersPage() {
                     </td>
 
                     <td className="px-5 py-4 capitalize">
-                      {user.role || "customer"}
+                      {user.accountType || user.role || "customer"}
                     </td>
 
                     <td className="px-5 py-4">
@@ -328,7 +328,8 @@ export default function ManageUsersPage() {
                 <b>Email:</b> {selectedUser.email}
               </p>
               <p>
-                <b>Role:</b> {selectedUser.role || "customer"}
+                <b>Role:</b>{" "}
+                {selectedUser.accountType || selectedUser.role || "customer"}
               </p>
               <p>
                 <b>Status:</b> {selectedUser.banned ? "Blocked" : "Active"}

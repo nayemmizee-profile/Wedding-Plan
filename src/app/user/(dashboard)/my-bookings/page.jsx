@@ -206,7 +206,7 @@ function MyBookingsContent() {
                     <p className="text-sm text-gray-500">Booking Amount</p>
 
                     <p className="text-lg font-bold text-rose-700">
-                      ${booking.price ?? 0}
+                      ${booking.servicePrice ?? booking.price ?? 0}
                     </p>
                   </div>
                 </div>

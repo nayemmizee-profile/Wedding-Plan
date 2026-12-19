@@ -58,34 +58,20 @@ export default function ServiceForm() {
     try {
       setLoading(true);
 
-      // Step 1: Upload image to ImgBB
-      const imageData = new FormData();
-      imageData.append("image", image);
+      // Send the form fields and the image file together; the backend
+      // uploads the image to ImgBB and saves the service (same flow
+      // as the Add Service page).
+      const formData = new FormData();
 
-      const uploadResponse = await fetch("/api/vendor/upload", {
-        method: "POST",
-        body: imageData,
+      Object.entries(form).forEach(([key, value]) => {
+        formData.append(key, value);
       });
 
-      const uploadResult = await uploadResponse.json();
+      formData.append("images", image);
 
-      if (!uploadResponse.ok) {
-        throw new Error(uploadResult.message);
-      }
-
-      const imageUrl = uploadResult.imageUrl;
-
-      // Step 2: Save service information
       const response = await fetch("/api/vendor/services", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...form,
-          price: Number(form.price),
-          image: imageUrl,
-        }),
+        body: formData,
       });
 
       const result = await response.json();

@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   Heart,
-  Image as ImageIcon,
   Loader2,
   Lock,
   Mail,
@@ -18,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import AuthLayout from "@/Components/AuthLayout";
+import ProfilePhotoEditor from "@/Components/ProfilePhotoEditor";
 import { authClient } from "@/lib/auth-client";
 
 export default function RegisterPage() {
@@ -34,11 +34,12 @@ export default function RegisterPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    image: "",
     password: "",
     confirmPassword: "",
     terms: false,
   });
+
+  const [photo, setPhoto] = useState({ file: null, removed: false });
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -90,20 +91,12 @@ export default function RegisterPage() {
     try {
       // Determine dashboard based on selected role
       const dashboard =
-        accountType === "admin"
-          ? "/admin"
-          : accountType === "vendor"
-            ? "/vendor/dashboard"
-            : "/user/dashboard";
-
-      router.replace(dashboard);
-      router.refresh();
+        accountType === "vendor" ? "/vendor/dashboard" : "/user/dashboard";
 
       const { data, error: authError } = await authClient.signUp.email({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
-        image: form.image.trim() || undefined,
         accountType,
         callbackURL: dashboard,
       });
@@ -115,10 +108,61 @@ export default function RegisterPage() {
 
       console.log("Registration successful:", data);
 
+      // Upload the cropped profile photo (if any) now that the account
+      // and its session exist, then attach it to the user.
+      if (photo.file) {
+        try {
+          const photoData = new FormData();
+          photoData.append("image", photo.file, "profile-photo.jpg");
+
+          const uploadResponse = await fetch("/api/profile/upload", {
+            method: "POST",
+            body: photoData,
+          });
+
+          const uploadResult = await uploadResponse.json().catch(() => ({}));
+
+          if (!uploadResponse.ok || !uploadResult.success) {
+            throw new Error(uploadResult.message || "Photo upload failed");
+          }
+
+          const { error: updateError } = await authClient.updateUser({
+            image: uploadResult.imageUrl,
+          });
+
+          if (updateError) {
+            throw new Error(updateError.message || "Photo update failed");
+          }
+        } catch (photoError) {
+          console.error("Profile photo upload failed:", photoError);
+        }
+      }
+
       setSuccess("Account created successfully! Redirecting to dashboard...");
 
-      // Redirect to the selected dashboard
-      router.replace(dashboard);
+      // Confirm the new session is usable before navigating, otherwise
+      // the dashboard's server-side check can bounce a just-registered
+      // user back to the login page even though they are signed in.
+      let sessionUser = null;
+
+      for (let attempt = 0; attempt < 3 && !sessionUser; attempt++) {
+        const { data: sessionData } = await authClient.getSession();
+        sessionUser = sessionData?.user || null;
+
+        if (!sessionUser && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+      }
+
+      if (sessionUser) {
+        // Redirect to the selected dashboard
+        router.replace(dashboard);
+      } else {
+        // Session not visible yet: let the auth redirect page wait for
+        // it and route by account type instead of bouncing to login.
+        router.replace("/api/auth/redirect");
+      }
+
       router.refresh();
     } catch (err) {
       console.error("Registration error:", err);
@@ -135,7 +179,7 @@ export default function RegisterPage() {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/user/dashboard",
+        callbackURL: "/api/auth/redirect",
       });
     } catch (err) {
       console.error("Google signup error:", err);
@@ -250,31 +294,11 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Profile Image */}
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Profile Image URL
-              <span className="ml-1 text-xs font-normal text-gray-400">
-                (Optional)
-              </span>
-            </label>
-
-            <div className="relative">
-              <ImageIcon
-                size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-
-              <input
-                type="url"
-                name="image"
-                value={form.image}
-                onChange={handleChange}
-                placeholder="https://example.com/photo.jpg"
-                className={inputClass}
-              />
-            </div>
-          </div>
+          {/* Profile Photo */}
+          <ProfilePhotoEditor
+            labelNote="(Optional)"
+            onChange={setPhoto}
+          />
 
           {/* Password */}
           <div>

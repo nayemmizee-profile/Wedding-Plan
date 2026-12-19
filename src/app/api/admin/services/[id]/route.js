@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminAuth";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
@@ -13,6 +14,13 @@ export async function DELETE(request, { params }) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 },
+      );
+    }
+
+    if (!isAdmin(session.user.id)) {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 },
       );
     }
 

@@ -129,7 +129,7 @@ export default function VendorUpgradeContent({ canceled }) {
             animate={{ opacity: 1, y: 0 }}
             className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-xs font-medium text-amber-800"
           >
-            Payment canceled. You can upgrade whenever you're ready.
+            Payment canceled. You can upgrade whenever you&apos;re ready.
           </motion.div>
         )}
 
@@ -185,7 +185,7 @@ export default function VendorUpgradeContent({ canceled }) {
             {/* Features */}
             <div>
               <h3 className="mb-4 text-sm font-extrabold text-[#252344]">
-                What you'll unlock
+                What you&apos;ll unlock
               </h3>
 
               <div className="space-y-3">

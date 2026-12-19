@@ -10,6 +10,5 @@ export async function GET(request) {
 
   return vendorRequest(
     `/api/vendor/dashboard/subscription?limit=${limit}`,
-    request.headers,
   );
 }

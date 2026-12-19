@@ -11,27 +11,27 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 
 const footerLinks = {
   Explore: [
     { name: "Home", href: "/" },
-    { name: "Our Services", href: "/services" },
-    { name: "Find Vendors", href: "/vendors" },
+    { name: "Our Services", href: "/all-services" },
+    { name: "Find Vendors", href: "/all-services" },
     { name: "Wedding Inspiration", href: "/blog" },
   ],
   Company: [
     { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" },
-    { name: "Become a Vendor", href: "/vendor/register" },
+    { name: "Become a Vendor", href: "/register" },
     { name: "FAQs", href: "/faq" },
   ],
   Support: [
     { name: "Help Center", href: "/help" },
     { name: "Privacy Policy", href: "/privacy" },
     { name: "Terms & Conditions", href: "/terms" },
-    { name: "My Account", href: "/dashboard" },
+    { name: "My Account", href: "/user/dashboard" },
   ],
 };
 
@@ -42,11 +42,7 @@ const socials = [
 ];
 
 export default function Footer() {
-  const [year, setYear] = useState("");
-
-  useEffect(() => {
-    setYear(new Date().getFullYear().toString());
-  }, []);
+  const [year] = useState(() => new Date().getFullYear().toString());
 
   return (
     <footer className="relative overflow-hidden bg-[#172D24] text-white">

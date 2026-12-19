@@ -23,7 +23,9 @@ export async function POST(request) {
       );
     }
 
-    if (user.role !== "user") {
+    const accountType = user.accountType || user.role;
+
+    if (accountType !== "user") {
       return NextResponse.json(
         { success: false, message: "Only users can book services" },
         { status: 403 },
@@ -39,7 +41,8 @@ export async function POST(request) {
         "x-internal-secret": process.env.INTERNAL_API_SECRET,
         "x-user-id": user.id,
         "x-user-email": user.email,
-        "x-user-role": user.role,
+        "x-user-account-type": accountType,
+        "x-user-role": accountType,
       },
       body: JSON.stringify(body),
       cache: "no-store",
@@ -71,7 +74,9 @@ export async function GET() {
       );
     }
 
-    if (user.role !== "user") {
+    const accountType = user.accountType || user.role;
+
+    if (accountType !== "user") {
       return NextResponse.json(
         {
           success: false,
@@ -90,7 +95,8 @@ export async function GET() {
       headers: {
         "x-internal-secret": process.env.INTERNAL_API_SECRET,
         "x-user-id": user.id,
-        "x-user-role": user.role,
+        "x-user-account-type": accountType,
+        "x-user-role": accountType,
       },
       cache: "no-store",
     });

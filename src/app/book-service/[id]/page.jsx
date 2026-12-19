@@ -74,7 +74,9 @@ function BookServiceContent() {
       return;
     }
 
-    if (session.user.role !== "user") {
+    const accountType = session.user.accountType || session.user.role;
+
+    if (accountType !== "user") {
       toast.error("Only customers can book services");
       return;
     }
@@ -106,7 +108,7 @@ function BookServiceContent() {
 
       toast.success("Booking request submitted successfully!");
 
-      router.push("/my-bookings");
+      router.push("/user/my-bookings");
     } catch (error) {
       console.error("Booking Error:", error);
       toast.error(error.message);
@@ -131,7 +133,7 @@ function BookServiceContent() {
         <h2 className="text-2xl font-bold text-rose-950">Service Not Found</h2>
 
         <Link
-          href="/services"
+          href="/all-services"
           className="rounded-xl bg-rose-600 px-6 py-3 text-white"
         >
           Back to Services
@@ -147,7 +149,7 @@ function BookServiceContent() {
       <div className="mx-auto max-w-5xl">
         {/* Back Button */}
         <Link
-          href="/services"
+          href="/all-services"
           className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-rose-700"
         >
           <ArrowLeft size={18} />

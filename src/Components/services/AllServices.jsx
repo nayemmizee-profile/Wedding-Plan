@@ -15,50 +15,80 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200";
 
 export default function AllServices() {
+  const searchParams = useSearchParams();
+
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [category, setCategory] = useState(
+    () => searchParams.get("category") || "All",
+  );
   const [sort, setSort] = useState("newest");
   const [favorites, setFavorites] = useState([]);
 
-  // Fetch all approved services
-  const fetchServices = async () => {
+  // Load all approved services (no limit parameter)
+  const loadServices = useCallback(async () => {
+    const response = await fetch(`/api/services/all-approved?sort=${sort}`, {
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load services");
+    }
+
+    return data.services || [];
+  }, [sort]);
+
+  const fetchServices = useCallback(async () => {
     try {
-      setLoading(true);
+      const servicesData = await loadServices();
       setError("");
-
-      // No limit parameter: fetch ALL approved services
-      const response = await fetch(`/api/services/all-approved?sort=${sort}`, {
-        cache: "no-store",
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to load services");
-      }
-
-      setServices(data.services || []);
+      setServices(servicesData);
     } catch (err) {
       console.error("Services Fetch Error:", err);
       setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadServices]);
 
   useEffect(() => {
-    fetchServices();
-  }, [sort]);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const servicesData = await loadServices();
+        if (!cancelled) {
+          setError("");
+          setServices(servicesData);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Services Fetch Error:", err);
+          setError(err.message || "Something went wrong");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadServices]);
 
   // Dynamic categories
   const categories = useMemo(() => {
@@ -356,7 +386,10 @@ export default function AllServices() {
             <p className="mt-3 text-gray-500">{error}</p>
 
             <button
-              onClick={fetchServices}
+              onClick={() => {
+                setLoading(true);
+                fetchServices();
+              }}
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-purple-600 px-8 py-3.5 font-semibold text-white shadow-lg transition hover:scale-105"
             >
               <RefreshCw size={17} />
@@ -376,7 +409,8 @@ export default function AllServices() {
             <h3 className="mt-6 text-2xl font-bold">No Services Found</h3>
 
             <p className="mt-3 text-gray-500">
-              We couldn't find any matching services. Try a different search or
+              We couldn&apos;t find any matching services. Try a different
+              search or
               category.
             </p>
 

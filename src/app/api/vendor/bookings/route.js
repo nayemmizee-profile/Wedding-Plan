@@ -1,7 +1,10 @@
 import { auth } from "@/lib/auth";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 export async function GET(request) {
+  // Keep OUTSIDE try...catch so Cache Components prerender bailout works
+  await connection();
+
   try {
     // 1. Get logged-in session
 

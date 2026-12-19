@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 
 function VendorBookingContent() {
@@ -9,31 +9,50 @@ function VendorBookingContent() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
 
-  const fetchBookings = async () => {
+  const loadBookings = useCallback(async () => {
+    const response = await fetch("/api/vendor/bookings", {
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to load bookings");
+    }
+
+    return data.bookings || [];
+  }, []);
+
+  const fetchBookings = useCallback(async () => {
     try {
-      setLoading(true);
-
-      const response = await fetch("/api/vendor/bookings", {
-        cache: "no-store",
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to load bookings");
-      }
-
-      setBookings(data.bookings || []);
+      setBookings(await loadBookings());
     } catch (error) {
       toast.error(error.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadBookings]);
 
   useEffect(() => {
-    fetchBookings();
-  }, []);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const bookingsData = await loadBookings();
+        if (!cancelled) setBookings(bookingsData);
+      } catch (error) {
+        if (!cancelled) toast.error(error.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadBookings]);
 
   const handleAction = async (bookingId, action) => {
     try {
@@ -111,7 +130,10 @@ function VendorBookingContent() {
                   <p className="text-sm text-gray-500">{booking.userEmail}</p>
 
                   <p className="mt-1 font-semibold text-[#B77C83]">
-                    ৳{Number(booking.price || 0).toLocaleString("en-BD")}
+                    ৳
+                    {Number(
+                      booking.servicePrice ?? booking.price ?? 0,
+                    ).toLocaleString("en-BD")}
                   </p>
                 </div>
               </div>

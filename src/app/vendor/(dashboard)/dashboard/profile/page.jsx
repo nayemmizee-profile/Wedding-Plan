@@ -10,7 +10,10 @@ import {
   Save,
   UserRound,
 } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
+
+import ProfilePhotoEditor from "@/Components/ProfilePhotoEditor";
 
 export default function VendorProfilePage() {
   const [profile, setProfile] = useState({
@@ -24,6 +27,7 @@ export default function VendorProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState({ file: null, removed: false });
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -57,6 +61,27 @@ export default function VendorProfilePage() {
     try {
       setSaving(true);
 
+      // Upload the cropped photo first (same flow as service images)
+      let imageUrl = photo.removed ? "" : profile.image;
+
+      if (photo.file) {
+        const photoData = new FormData();
+        photoData.append("image", photo.file, "profile-photo.jpg");
+
+        const uploadResponse = await fetch("/api/profile/upload", {
+          method: "POST",
+          body: photoData,
+        });
+
+        const uploadResult = await uploadResponse.json().catch(() => ({}));
+
+        if (!uploadResponse.ok || !uploadResult.success) {
+          throw new Error(uploadResult.message || "Photo upload failed");
+        }
+
+        imageUrl = uploadResult.imageUrl;
+      }
+
       const response = await fetch("/api/vendor/profile", {
         method: "PATCH",
         headers: {
@@ -67,13 +92,19 @@ export default function VendorProfilePage() {
           businessName: profile.businessName,
           phone: profile.phone,
           location: profile.location,
-          image: profile.image,
+          image: imageUrl,
         }),
       });
 
       const result = await response.json();
 
       if (!response.ok) throw new Error(result.message);
+
+      if (result.profile) {
+        setProfile(result.profile);
+      }
+
+      setPhoto({ file: null, removed: false });
 
       alert("Profile updated successfully!");
     } catch (error) {
@@ -104,11 +135,6 @@ export default function VendorProfilePage() {
       label: "Business Location",
       icon: MapPin,
     },
-    {
-      name: "image",
-      label: "Profile Image URL",
-      icon: UserRound,
-    },
   ];
 
   if (loading) {
@@ -138,9 +164,11 @@ export default function VendorProfilePage() {
         <div className="flex items-center gap-4 border-b pb-6">
           <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-pink-100 text-2xl font-bold text-[#A94F70]">
             {profile.image ? (
-              <img
+              <Image
                 src={profile.image}
                 alt="Vendor"
+                width={64}
+                height={64}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -200,6 +228,12 @@ export default function VendorProfilePage() {
             </div>
           </div>
         </div>
+
+        <ProfilePhotoEditor
+          initialImage={profile.image}
+          onChange={setPhoto}
+          accentButtonClass="bg-[#A94F70] hover:bg-[#843B59] text-white"
+        />
 
         <div className="border-t pt-5">
           <button

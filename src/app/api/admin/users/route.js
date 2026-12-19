@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminAuth";
 import { auth } from "@/lib/auth";
 import { connection, NextResponse } from "next/server";
 
@@ -19,11 +20,20 @@ export async function GET(request) {
       );
     }
 
+    // Verify admin role
+    if (!isAdmin(session.user.id)) {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 },
+      );
+    }
+
     // 3. Get Query Parameters
     const { searchParams } = new URL(request.url);
 
     const search = searchParams.get("search") || "";
-    const role = searchParams.get("role") || "";
+    const role =
+      searchParams.get("accountType") || searchParams.get("role") || "";
     const page = searchParams.get("page") || "1";
     const limit = searchParams.get("limit") || "10";
 
@@ -45,7 +55,7 @@ export async function GET(request) {
     const apiUrl = new URL(`${API_URL.replace(/\/$/, "")}/admin/users`);
 
     apiUrl.searchParams.set("search", search);
-    apiUrl.searchParams.set("role", role);
+    apiUrl.searchParams.set("accountType", role);
     apiUrl.searchParams.set("page", page);
     apiUrl.searchParams.set("limit", limit);
 

@@ -31,13 +31,19 @@ export default function BookingTable({ bookings, onAction, processingId }) {
         >
           <div className="flex flex-col justify-between gap-4 md:flex-row">
             <div className="flex gap-4">
-              <Image
-                src={booking.serviceImage || "/placeholder.png"}
-                alt={booking.serviceName}
-                height={100}
-                width={100}
-                className="h-20 w-20 rounded-xl object-cover"
-              />
+              {booking.serviceImage ? (
+                <Image
+                  src={booking.serviceImage}
+                  alt={booking.serviceName}
+                  height={100}
+                  width={100}
+                  className="h-20 w-20 rounded-xl object-cover"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gray-100 text-gray-300">
+                  <CalendarDays size={30} />
+                </div>
+              )}
 
               <div>
                 <h3 className="font-bold text-[#33232D]">
@@ -45,12 +51,12 @@ export default function BookingTable({ bookings, onAction, processingId }) {
                 </h3>
 
                 <p className="mt-1 text-sm text-gray-500">
-                  Customer: {booking.customerName}
+                  Customer: {booking.userName || booking.customerName}
                 </p>
 
                 <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
                   <Mail size={14} />
-                  {booking.customerEmail}
+                  {booking.userEmail || booking.customerEmail}
                 </p>
               </div>
             </div>
@@ -78,7 +84,7 @@ export default function BookingTable({ bookings, onAction, processingId }) {
 
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <MapPin size={17} className="text-[#A94F70]" />
-              {booking.eventLocation}
+              {booking.eventLocation || "Location not provided"}
             </div>
           </div>
 

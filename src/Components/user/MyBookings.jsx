@@ -103,7 +103,9 @@ function MyBookingsContent() {
                       : "Not specified"}
                   </td>
 
-                  <td className="p-4">${Number(booking.price)}</td>
+                  <td className="p-4">
+                    ${Number(booking.servicePrice ?? booking.price ?? 0)}
+                  </td>
 
                   <td className="p-4">
                     <span

@@ -9,40 +9,66 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchOverview = async () => {
+  const loadOverview = useCallback(async () => {
+    const response = await fetch("/api/admin/overview", {
+      cache: "no-store",
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to load dashboard data");
+    }
+
+    return result.overview;
+  }, []);
+
+  const fetchOverview = useCallback(async () => {
     try {
-      setLoading(true);
+      const overview = await loadOverview();
       setError("");
-
-      const response = await fetch("/api/admin/overview", {
-        cache: "no-store",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to load dashboard data");
-      }
-
-      setStats(result.overview);
+      setStats(overview);
     } catch (err) {
       console.error("Dashboard Error:", err);
       setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadOverview]);
 
   useEffect(() => {
-    fetchOverview();
-  }, []);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const overview = await loadOverview();
+        if (!cancelled) {
+          setError("");
+          setStats(overview);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Dashboard Error:", err);
+          setError(err.message || "Something went wrong");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadOverview]);
 
   const dashboardCards = [
     {
@@ -97,7 +123,10 @@ export default function AdminDashboard() {
         <p className="font-medium text-red-600">{error}</p>
 
         <button
-          onClick={fetchOverview}
+          onClick={() => {
+            setLoading(true);
+            fetchOverview();
+          }}
           className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
         >
           <RefreshCw size={16} />
@@ -120,7 +149,10 @@ export default function AdminDashboard() {
         </div>
 
         <button
-          onClick={fetchOverview}
+          onClick={() => {
+            setLoading(true);
+            fetchOverview();
+          }}
           className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
         >
           <RefreshCw size={16} />

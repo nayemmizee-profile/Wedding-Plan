@@ -125,13 +125,15 @@ export default function VendorServicesPage() {
             No Services Found
           </h2>
           <p className="mt-2 text-sm text-gray-500">
-            You haven't submitted any services yet.
+            You haven&apos;t submitted any services yet.
           </p>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {services.map((service) => {
-            const status = statusStyle[service.status] || statusStyle.pending;
+            const status =
+              statusStyle[service.approvalStatus || service.status] ||
+              statusStyle.pending;
 
             const StatusIcon = status.icon;
 
@@ -187,7 +189,8 @@ export default function VendorServicesPage() {
                   </div>
 
                   {/* Admin Feedback */}
-                  {service.status === "rejected" && service.rejectionReason && (
+                  {(service.approvalStatus || service.status) === "rejected" &&
+                    service.rejectionReason && (
                     <div className="rounded-xl bg-red-50 p-3">
                       <p className="text-xs font-semibold text-red-700">
                         Admin Feedback

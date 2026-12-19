@@ -1,6 +1,7 @@
 "use client";
 
 import { Inter, Playfair_Display } from "next/font/google";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import "./HeroStyle.css";
 
@@ -18,6 +19,8 @@ const playfair = Playfair_Display({
 const TABS = ["All", "Venues", "Photographers", "Decorators"];
 
 export default function WeddingHero() {
+  const router = useRouter();
+
   const [activeTab, setActiveTab] = useState("All");
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
@@ -25,11 +28,21 @@ export default function WeddingHero() {
   const handleSearch = (e) => {
     e.preventDefault();
 
-    console.log({
-      category: activeTab,
-      location,
-      date,
-    });
+    const categoryByTab = {
+      All: "All",
+      Venues: "Venue",
+      Photographers: "Photography",
+      Decorators: "Decoration",
+    };
+
+    const params = new URLSearchParams();
+    const category = categoryByTab[activeTab] || "All";
+
+    if (category !== "All") params.set("category", category);
+    if (location.trim()) params.set("search", location.trim());
+
+    const query = params.toString();
+    router.push(query ? `/all-services?${query}` : "/all-services");
   };
 
   return (

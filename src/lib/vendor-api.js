@@ -4,6 +4,10 @@ import { NextResponse } from "next/server";
 
 export async function vendorRequest(path, options = {}) {
   try {
+    // Tolerate callers that pass a Headers object instead of options
+    const requestOptions =
+      options instanceof Headers ? { headers: options } : options;
+
     // 1. Ensure MongoDB connection
 
     // 2. Verify Better Auth Session
@@ -33,8 +37,7 @@ export async function vendorRequest(path, options = {}) {
     }
 
     // 4. Prepare Headers
-    // Prepare Headers
-    const requestHeaders = new Headers(options.headers);
+    const requestHeaders = new Headers(requestOptions.headers);
 
     requestHeaders.set("x-user-id", session.user.id);
     requestHeaders.set("x-user-email", session.user.email);
@@ -42,20 +45,33 @@ export async function vendorRequest(path, options = {}) {
     requestHeaders.set("x-internal-secret", process.env.INTERNAL_API_SECRET);
 
     // 5. Set Content-Type only for JSON
-    const isFormData = options.body instanceof FormData;
+    const isFormData = requestOptions.body instanceof FormData;
 
     if (!isFormData && !requestHeaders.has("Content-Type")) {
       requestHeaders.set("Content-Type", "application/json");
     }
 
     // 6. Send Request to Express Backend
-    const response = await fetch(`${process.env.API_URL}${path}`, {
-      ...options,
+    const apiUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
+    const response = await fetch(`${apiUrl}${path}`, {
+      ...requestOptions,
       headers: requestHeaders,
       cache: "no-store",
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      data = {
+        success: false,
+        message: `Backend returned an invalid response (HTTP ${response.status})`,
+      };
+    }
 
     return NextResponse.json(data, {
       status: response.status,

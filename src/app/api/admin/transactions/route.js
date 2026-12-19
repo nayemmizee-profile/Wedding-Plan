@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminAuth";
 import { auth } from "@/lib/auth";
 import { connection, NextResponse } from "next/server";
 
@@ -17,6 +18,14 @@ export async function GET(request) {
           message: "Unauthorized",
         },
         { status: 401 },
+      );
+    }
+
+    // Verify admin role
+    if (!isAdmin(session.user.id)) {
+      return NextResponse.json(
+        { success: false, message: "Admin access required" },
+        { status: 403 },
       );
     }
 

@@ -58,6 +58,7 @@ export async function PATCH(request, { params }) {
           "Content-Type": "application/json",
           "x-internal-secret": process.env.INTERNAL_API_SECRET,
           "x-user-id": user.id,
+          "x-user-account-type": userRole,
           "x-user-role": userRole,
         },
         cache: "no-store",

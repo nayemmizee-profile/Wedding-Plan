@@ -33,8 +33,8 @@ export default function NotFound() {
         </h2>
 
         <p className="text-gray-500 mt-4 max-w-md mx-auto leading-7">
-          Looks like this page didn't make it to the guest list. The page you're
-          looking for may have moved or doesn't exist.
+          Looks like this page didn&apos;t make it to the guest list. The
+          page you&apos;re looking for may have moved or doesn&apos;t exist.
         </p>
 
         {/* Buttons */}
@@ -47,7 +47,7 @@ export default function NotFound() {
           </Link>
 
           <Link
-            href="/services"
+            href="/all-services"
             className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-rose-200 bg-white/70 text-gray-700 font-semibold hover:bg-rose-50 hover:border-rose-400 transition-all duration-300"
           >
             Explore Services →

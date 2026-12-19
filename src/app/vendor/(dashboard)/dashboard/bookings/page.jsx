@@ -17,20 +17,24 @@ function BookingRequestsContent() {
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
 
-  // Fetch vendor bookings
+  // Load vendor bookings
+  const loadBookings = useCallback(async () => {
+    const response = await fetch(`/api/vendor/bookings?status=${filter}`, {
+      cache: "no-store",
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to load bookings");
+    }
+
+    return result;
+  }, [filter]);
+
   const fetchBookings = useCallback(async () => {
     try {
-      setLoading(true);
-
-      const response = await fetch(`/api/vendor/bookings?status=${filter}`, {
-        cache: "no-store",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to load bookings");
-      }
+      const result = await loadBookings();
 
       setBookings(result.bookings || []);
 
@@ -46,11 +50,39 @@ function BookingRequestsContent() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [loadBookings]);
 
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const result = await loadBookings();
+
+        if (!cancelled) {
+          setBookings(result.bookings || []);
+
+          setCounts(
+            result.counts || {
+              pending: 0,
+              accepted: 0,
+              rejected: 0,
+            },
+          );
+        }
+      } catch (error) {
+        if (!cancelled) console.error("Booking Fetch Error:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadBookings]);
 
   // Accept / Reject booking
   const handleAction = async (id, status) => {
