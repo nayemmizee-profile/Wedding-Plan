@@ -1,4 +1,5 @@
 import Navbar from "@/Navbar/Navbar";
+import MessageNotifications from "@/Components/messages/MessageNotifications";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col">
         <Navbar />
         {children}
+        <MessageNotifications />
         <Toaster
           position="top-center"
           reverseOrder={false}

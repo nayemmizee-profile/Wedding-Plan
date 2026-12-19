@@ -19,7 +19,7 @@ function formatTime(value) {
 export default function ChatBox({
   conversation,
   currentUserId,
-  myBubbleClass = "bg-rose-600 text-white",
+  accentClass = "bg-rose-600 text-white",
   onRead,
 }) {
   const conversationId = conversation?._id || conversation?.id;
@@ -278,26 +278,23 @@ export default function ChatBox({
         ) : (
           messages.map((message) => {
             const mine = message.senderId === currentUserId;
+            const fromVendor = message.senderAccountType === "vendor";
             return (
               <div
                 key={message._id}
-                className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                className={`flex ${fromVendor ? "justify-start" : "justify-end"}`}
               >
                 <div
-                  className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 ${
-                    mine
-                      ? myBubbleClass + " rounded-br-md"
-                      : "rounded-bl-md border border-gray-100 bg-white text-gray-800 shadow-sm"
+                  className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 text-white ${
+                    fromVendor
+                      ? "bg-[#A94F70] rounded-bl-md"
+                      : "bg-rose-600 rounded-br-md"
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
                     {message.body}
                   </p>
-                  <p
-                    className={`mt-1 text-right text-[10px] ${
-                      mine ? "text-white/70" : "text-gray-400"
-                    }`}
-                  >
+                  <p className="mt-1 text-right text-[10px] text-white/70">
                     {formatTime(message.createdAt)}
                     {mine
                       ? message.pending
@@ -344,7 +341,7 @@ export default function ChatBox({
           <button
             type="submit"
             disabled={!input.trim()}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${myBubbleClass}`}
+            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${accentClass}`}
           >
             <Send size={16} />
             Send

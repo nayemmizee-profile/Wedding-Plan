@@ -9,7 +9,7 @@ import ChatBox from "./ChatBox";
 import ConversationList from "./ConversationList";
 
 export default function MessagesInbox({
-  myBubbleClass = "bg-rose-600 text-white",
+  accentClass = "bg-rose-600 text-white",
 }) {
   const { data: session } = authClient.useSession();
   const currentUserId = session?.user?.id;
@@ -158,7 +158,7 @@ export default function MessagesInbox({
               key={selected._id}
               conversation={selected}
               currentUserId={currentUserId}
-              myBubbleClass={myBubbleClass}
+              accentClass={accentClass}
               onRead={handleRead}
             />
           ) : (
