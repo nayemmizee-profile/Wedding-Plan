@@ -11,7 +11,7 @@ import ConversationList from "./ConversationList";
 export default function MessagesInbox({
   accentClass = "bg-rose-600 text-white",
 }) {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const currentUserId = session?.user?.id;
 
   const [conversations, setConversations] = useState([]);
@@ -118,7 +118,7 @@ export default function MessagesInbox({
     );
   }, [selectedId]);
 
-  if (loading) {
+  if (loading || isPending) {
     return (
       <div className="flex justify-center py-20">
         <Loader2 className="animate-spin text-rose-600" size={35} />
