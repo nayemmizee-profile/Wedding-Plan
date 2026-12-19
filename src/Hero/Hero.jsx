@@ -40,6 +40,7 @@ export default function WeddingHero() {
 
     if (category !== "All") params.set("category", category);
     if (location.trim()) params.set("search", location.trim());
+    if (date) params.set("date", date);
 
     const query = params.toString();
     router.push(query ? `/all-services?${query}` : "/all-services");

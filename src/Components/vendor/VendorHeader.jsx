@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { vendorMenuItems } from "@/Components/vendor/VendorSidebar";
+import PendingBookingsBadge from "@/Components/vendor/PendingBookingsBadge";
 import UnreadBadge from "@/Components/messages/UnreadBadge";
 
 export default function VendorHeader({ user }) {
@@ -74,6 +75,9 @@ export default function VendorHeader({ user }) {
 
               <Icon className="relative z-10" size={17} />
               <span className="relative z-10">{item.name}</span>
+              {item.name === "Booking Requests" && (
+                <PendingBookingsBadge inline />
+              )}
               {item.name === "Messages" && <UnreadBadge />}
             </Link>
           );
@@ -85,10 +89,14 @@ export default function VendorHeader({ user }) {
           <Search size={19} />
         </button>
 
-        <button className="relative hidden rounded-full bg-white/10 p-2.5 text-gray-200 transition hover:bg-[#A94F70] lg:block">
+        <Link
+          href="/vendor/dashboard/bookings"
+          aria-label="Booking requests"
+          className="relative hidden rounded-full bg-white/10 p-2.5 text-gray-200 transition hover:bg-[#A94F70] lg:block"
+        >
           <Bell size={19} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#A94F70]" />
-        </button>
+          <PendingBookingsBadge />
+        </Link>
 
         <div className="flex items-center gap-3 border-l border-white/15 pl-3">
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#A94F70] font-semibold text-white">

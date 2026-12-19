@@ -2,6 +2,7 @@
 
 import { authClient } from "@/lib/auth-client";
 import UnreadBadge from "@/Components/messages/UnreadBadge";
+import PendingBookingsBadge from "@/Components/vendor/PendingBookingsBadge";
 import {
   BriefcaseBusiness,
   CalendarCheck,
@@ -81,6 +82,9 @@ export default function VendorSidebar() {
               </span>
               {item.name}
               {item.name === "Messages" && <UnreadBadge />}
+              {item.name === "Booking Requests" && (
+                <PendingBookingsBadge />
+              )}
             </Link>
           );
         })}

@@ -21,6 +21,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200";
 
+// Category matching that also covers variants like
+// "Decoration" matching "Wedding Decoration" (and vice versa)
+function matchesCategory(serviceCategory, selectedCategory) {
+  if (!selectedCategory || selectedCategory === "All") return true;
+
+  const service = String(serviceCategory || "").toLowerCase();
+  const selected = selectedCategory.toLowerCase();
+
+  return (
+    service === selected || service.includes(selected) || selected.includes(service)
+  );
+}
+
 export default function AllServices() {
   const searchParams = useSearchParams();
 
@@ -31,6 +44,9 @@ export default function AllServices() {
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [category, setCategory] = useState(
     () => searchParams.get("category") || "All",
+  );
+  const [dateFilter, setDateFilter] = useState(
+    () => searchParams.get("date") || "",
   );
   const [sort, setSort] = useState("newest");
   const [favorites, setFavorites] = useState([]);
@@ -96,8 +112,15 @@ export default function AllServices() {
       ...new Set(services.map((service) => service.category).filter(Boolean)),
     ];
 
-    return ["All", ...uniqueCategories];
-  }, [services]);
+    const list = ["All", ...uniqueCategories];
+
+    // Keep a URL-provided category selectable even if no service uses it yet
+    if (category !== "All" && !uniqueCategories.includes(category)) {
+      list.push(category);
+    }
+
+    return list;
+  }, [services, category]);
 
   // Search and category filtering
   const filteredServices = useMemo(() => {
@@ -118,10 +141,12 @@ export default function AllServices() {
 
       const matchesSearch = searchText.includes(search.toLowerCase().trim());
 
-      const matchesCategory =
-        category === "All" || service.category === category;
+      const matchesCategoryFilter = matchesCategory(
+        service.category,
+        category,
+      );
 
-      return matchesSearch && matchesCategory;
+      return matchesSearch && matchesCategoryFilter;
     });
   }, [services, search, category]);
 
@@ -137,6 +162,7 @@ export default function AllServices() {
   const clearFilters = () => {
     setSearch("");
     setCategory("All");
+    setDateFilter("");
   };
 
   return (
@@ -359,6 +385,20 @@ export default function AllServices() {
                 <X size={15} />
                 Clear Filters
               </button>
+            )}
+
+            {dateFilter && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff5f5] px-3 py-1.5 text-xs font-semibold text-gray-600">
+                Wedding date: {dateFilter}
+                <button
+                  type="button"
+                  onClick={() => setDateFilter("")}
+                  aria-label="Clear date filter"
+                  className="text-gray-400 transition hover:text-rose-600"
+                >
+                  <X size={13} />
+                </button>
+              </span>
             )}
           </div>
         </div>
