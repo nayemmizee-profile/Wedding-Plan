@@ -2,6 +2,7 @@
 
 import { authClient } from "@/lib/auth-client";
 import { LogOut, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -64,12 +65,18 @@ export default function AdminHeader() {
           </span>
         </div>
 
-        <div className="hidden text-right lg:block">
-          <p className="text-sm font-semibold text-gray-800">
-            {session?.user?.name || "Admin"}
-          </p>
-
-          <p className="text-xs text-gray-500">{session?.user?.email}</p>
+        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-pink-100 font-semibold text-pink-600">
+          {session?.user?.image ? (
+            <Image
+              src={session.user.image}
+              alt={session.user.name || "Admin"}
+              height={100}
+              width={100}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            session?.user?.name?.charAt(0)?.toUpperCase() || "A"
+          )}
         </div>
 
         <button

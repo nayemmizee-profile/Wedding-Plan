@@ -35,9 +35,13 @@ export async function GET(request) {
       );
     }
 
-    // 3. Request Express backend
+    // 3. Forward the status filter (all/pending/accepted/rejected) tab
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get("status") || "all";
+
+    // 4. Request Express backend
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/vendor/bookings`,
+      `${process.env.NEXT_PUBLIC_API_URL}/vendor/bookings?status=${encodeURIComponent(status)}`,
       {
         method: "GET",
         headers: {

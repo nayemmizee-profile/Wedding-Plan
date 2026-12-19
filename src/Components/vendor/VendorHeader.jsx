@@ -89,11 +89,6 @@ export default function VendorHeader({ user }) {
         </button>
 
         <div className="flex items-center gap-3 border-l border-white/15 pl-3">
-          <div className="hidden text-right xl:block">
-            <p className="text-sm font-semibold text-white">{user.name}</p>
-            <p className="text-xs text-gray-400">Vendor Account</p>
-          </div>
-
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#A94F70] font-semibold text-white">
             {user.image ? (
               <Image

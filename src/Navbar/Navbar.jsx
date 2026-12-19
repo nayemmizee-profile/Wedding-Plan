@@ -233,16 +233,6 @@ function NavbarContent() {
                   </div>
                 )}
 
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-gray-800">
-                    {currentUser.name || "My Account"}
-                  </p>
-
-                  <p className="text-xs capitalize text-gray-500">
-                    {accountType}
-                  </p>
-                </div>
-
                 <ChevronDown
                   size={16}
                   className={`text-gray-500 transition ${
@@ -317,15 +307,6 @@ function NavbarContent() {
                 </div>
               )}
 
-              <div>
-                <p className="font-semibold text-gray-800">
-                  {currentUser.name || "My Account"}
-                </p>
-
-                <p className="text-xs capitalize text-rose-600">
-                  {accountType}
-                </p>
-              </div>
             </div>
           )}
 
