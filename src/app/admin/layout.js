@@ -28,15 +28,9 @@ export default async function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-[#f7f8fc]">
-      <div className="flex min-h-screen">
-        <AdminSidebar />
-
-        <div className="min-w-0 flex-1">
-          <AdminHeader />
-
-          <main className="p-4 md:p-6 lg:p-8">{children}</main>
-        </div>
-      </div>
+      <AdminHeader />
+      <AdminSidebar />
+      <main className="p-4 pb-24 md:p-6 lg:p-8">{children}</main>
     </div>
   );
 }

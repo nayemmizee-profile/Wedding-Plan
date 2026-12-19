@@ -2,10 +2,14 @@
 
 import { authClient } from "@/lib/auth-client";
 import { LogOut, ShieldCheck } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+import { adminMenuItems } from "@/Components/admin/AdminSidebar";
 
 export default function AdminHeader() {
   const router = useRouter();
+  const pathname = usePathname();
 
   const { data: session } = authClient.useSession();
 
@@ -15,9 +19,13 @@ export default function AdminHeader() {
     router.refresh();
   };
 
+  const isActive = (item) =>
+    pathname === item.href ||
+    (item.href !== "/admin" && pathname.startsWith(item.href));
+
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 pl-16 md:px-8 md:pl-8">
-      <div>
+    <header className="sticky top-0 z-30 flex h-20 items-center gap-4 border-b border-gray-100 bg-white px-5 md:px-8">
+      <div className="shrink-0">
         <h1 className="text-lg font-bold text-gray-900">Administration</h1>
 
         <p className="hidden text-xs text-gray-500 sm:block">
@@ -25,8 +33,30 @@ export default function AdminHeader() {
         </p>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-2 rounded-full bg-green-50 px-3 py-2 sm:flex">
+      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex">
+        {adminMenuItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-all ${
+                active
+                  ? "bg-pink-50 text-pink-600 shadow-sm"
+                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+              }`}
+            >
+              <Icon size={17} />
+              {item.name}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        <div className="hidden items-center gap-2 rounded-full bg-green-50 px-3 py-2 lg:flex">
           <ShieldCheck size={16} className="text-green-600" />
 
           <span className="text-xs font-semibold text-green-700">
@@ -34,7 +64,7 @@ export default function AdminHeader() {
           </span>
         </div>
 
-        <div className="hidden text-right sm:block">
+        <div className="hidden text-right lg:block">
           <p className="text-sm font-semibold text-gray-800">
             {session?.user?.name || "Admin"}
           </p>

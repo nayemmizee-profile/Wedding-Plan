@@ -20,14 +20,11 @@ async function VendorLayoutContent({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F8] md:flex">
+    <div className="min-h-screen bg-[#FAF7F8]">
+      <VendorHeader user={session.user} />
       <VendorSidebar />
 
-      <div className="min-w-0 flex-1">
-        <VendorHeader user={session.user} />
-
-        <main className="p-4 md:p-7 lg:p-9">{children}</main>
-      </div>
+      <main className="p-4 pb-24 md:p-7 lg:p-9">{children}</main>
     </div>
   );
 }

@@ -1,27 +1,96 @@
-import { Bell, Search } from "lucide-react";
+"use client";
+
+import { authClient } from "@/lib/auth-client";
+import { motion } from "framer-motion";
+import { Bell, Gem, LogOut, Search } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+import { vendorMenuItems } from "@/Components/vendor/VendorSidebar";
 
 export default function VendorHeader({ user }) {
-  return (
-    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-gray-100 bg-white/90 px-5 pl-16 backdrop-blur-xl md:px-8">
-      <div>
-        <h2 className="font-semibold text-[#33232D]">Vendor Dashboard</h2>
-        <p className="text-xs text-gray-400">Manage your wedding business</p>
-      </div>
+  const pathname = usePathname();
+  const router = useRouter();
 
-      <div className="flex items-center gap-4">
-        <button className="rounded-full bg-gray-50 p-2.5 text-gray-600 hover:bg-pink-50">
+  const isActive = (item) =>
+    pathname === item.href ||
+    (item.href !== "/vendor/dashboard" && pathname.startsWith(item.href));
+
+  const handleSignOut = () => {
+    authClient.signOut().then(() => {
+      router.push("/login");
+      router.refresh();
+    });
+  };
+
+  return (
+    <header className="sticky top-0 z-30 flex min-h-[76px] items-center gap-3 border-b border-white/10 bg-[#241A23] px-5 text-white md:px-8">
+      <Link
+        href="/vendor/dashboard"
+        className="flex shrink-0 items-center gap-2.5"
+      >
+        <span className="rounded-xl bg-[#A94F70] p-2">
+          <Gem size={18} />
+        </span>
+
+        <span className="hidden xl:block">
+          <span className="block text-base font-bold leading-tight tracking-wide">
+            Vendor Dashboard
+          </span>
+          <span className="block text-[10px] text-pink-200">
+            Vendor Workspace
+          </span>
+        </span>
+      </Link>
+
+      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex">
+        {vendorMenuItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`relative flex shrink-0 items-center gap-2 overflow-hidden rounded-full px-3.5 py-2.5 text-sm transition ${
+                active
+                  ? "text-white"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="activeMenu"
+                  className="absolute inset-0 z-0 rounded-full bg-[#A94F70] shadow-lg shadow-pink-950/20"
+                  transition={{
+                    type: "spring",
+                    stiffness: 350,
+                    damping: 30,
+                  }}
+                />
+              )}
+
+              <Icon className="relative z-10" size={17} />
+              <span className="relative z-10">{item.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
+        <button className="hidden rounded-full bg-white/10 p-2.5 text-gray-200 transition hover:bg-[#A94F70] lg:block">
           <Search size={19} />
         </button>
 
-        <button className="relative rounded-full bg-gray-50 p-2.5 text-gray-600 hover:bg-pink-50">
+        <button className="relative hidden rounded-full bg-white/10 p-2.5 text-gray-200 transition hover:bg-[#A94F70] lg:block">
           <Bell size={19} />
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#A94F70]" />
         </button>
 
-        <div className="flex items-center gap-3 border-l pl-4">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm font-semibold text-gray-800">{user.name}</p>
+        <div className="flex items-center gap-3 border-l border-white/15 pl-3">
+          <div className="hidden text-right xl:block">
+            <p className="text-sm font-semibold text-white">{user.name}</p>
             <p className="text-xs text-gray-400">Vendor Account</p>
           </div>
 
@@ -39,6 +108,14 @@ export default function VendorHeader({ user }) {
             )}
           </div>
         </div>
+
+        <button
+          onClick={handleSignOut}
+          className="hidden shrink-0 items-center gap-2 rounded-full px-3 py-2.5 text-sm text-gray-300 transition hover:bg-red-500/10 hover:text-red-400 md:flex"
+        >
+          <LogOut size={17} />
+          <span className="hidden xl:inline">Sign Out</span>
+        </button>
       </div>
     </header>
   );
