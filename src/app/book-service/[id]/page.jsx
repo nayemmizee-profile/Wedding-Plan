@@ -28,6 +28,7 @@ function BookServiceContent() {
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [messageLoading, setMessageLoading] = useState(false);
 
   const [eventDate, setEventDate] = useState("");
 
@@ -63,6 +64,45 @@ function BookServiceContent() {
 
     fetchService();
   }, [id]);
+
+  // Message the vendor (opens a free chat conversation)
+  const handleMessageVendor = async () => {
+    if (!session?.user) {
+      toast.error("Please login to message the vendor");
+      router.push("/login");
+      return;
+    }
+
+    const accountType = session.user.accountType || session.user.role;
+
+    if (accountType !== "user") {
+      toast.error("Only customers can message vendors");
+      return;
+    }
+
+    if (!service?.vendorId) return;
+
+    try {
+      setMessageLoading(true);
+
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiverId: service.vendorId, serviceId: service._id }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Could not open conversation");
+      }
+
+      router.push("/user/messages?conversationId=" + data.conversation._id);
+    } catch (error) {
+      toast.error(error.message || "Could not open conversation");
+    } finally {
+      setMessageLoading(false);
+    }
+  };
 
   // Confirm Booking
   const handleBooking = async (e) => {
@@ -213,6 +253,15 @@ function BookServiceContent() {
                   {service.vendorName}
                 </p>
               </div>
+
+              <button
+                type="button"
+                onClick={handleMessageVendor}
+                disabled={messageLoading}
+                className="mt-4 w-full rounded-xl border border-rose-200 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
+              >
+                {messageLoading ? "Opening chat..." : "Message Vendor"}
+              </button>
             </div>
           </div>
 

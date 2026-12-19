@@ -3,9 +3,13 @@
 import BookingTable from "@/Components/vendor/BookingTable";
 import { CalendarCheck, Loader2 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 function BookingRequestsContent() {
+  const router = useRouter();
+
   const [bookings, setBookings] = useState([]);
+  const [unreadByUserId, setUnreadByUserId] = useState({});
   const [filter, setFilter] = useState("all");
 
   const [counts, setCounts] = useState({
@@ -117,6 +121,48 @@ function BookingRequestsContent() {
     }
   };
 
+  // Unread message counts per customer (for the Message button badge)
+  useEffect(() => {
+    const loadUnread = async () => {
+      try {
+        const res = await fetch("/api/messages");
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          const map = {};
+          for (const conv of data.conversations || []) {
+            if (conv.otherUser?.id && conv.unreadCount > 0) {
+              map[conv.otherUser.id] =
+                (map[conv.otherUser.id] || 0) + conv.unreadCount;
+            }
+          }
+          setUnreadByUserId(map);
+        }
+      } catch {}
+    };
+    loadUnread();
+  }, []);
+
+  // Open (or create) a chat with this booking's customer
+  const handleMessage = async (booking) => {
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          receiverId: booking.userId,
+          serviceId: booking.serviceId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Could not open conversation");
+      }
+      router.push("/vendor/dashboard/messages?conversationId=" + data.conversation._id);
+    } catch (error) {
+      alert(error.message || "Could not open conversation");
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-7">
       {/* Header */}
@@ -175,6 +221,8 @@ function BookingRequestsContent() {
         <BookingTable
           bookings={bookings}
           onAction={handleAction}
+          onMessage={handleMessage}
+          unreadByUserId={unreadByUserId}
           processingId={processingId}
         />
       )}

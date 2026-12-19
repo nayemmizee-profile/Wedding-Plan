@@ -1,11 +1,13 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import UnreadBadge from "@/Components/messages/UnreadBadge";
 import {
   BriefcaseBusiness,
   CalendarCheck,
   Crown,
   LogOut,
+  MessageCircle,
   PlusCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +28,11 @@ export const vendorMenuItems = [
     name: "Booking Requests",
     href: "/vendor/dashboard/bookings",
     icon: CalendarCheck,
+  },
+  {
+    name: "Messages",
+    href: "/vendor/dashboard/messages",
+    icon: MessageCircle,
   },
   {
     name: "Subscription",
@@ -52,7 +59,7 @@ export default function VendorSidebar() {
   return (
     <>
       {/* Mobile bottom navigation (desktop links live in VendorHeader) */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#241A23] text-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-white/10 bg-[#241A23] text-white md:hidden">
         {vendorMenuItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
@@ -61,7 +68,7 @@ export default function VendorSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-1 px-1 py-2.5 text-center text-[9px] font-medium leading-tight transition ${
+              className={`relative flex flex-col items-center gap-1 px-1 py-2.5 text-center text-[9px] font-medium leading-tight transition ${
                 active ? "text-white" : "text-gray-400"
               }`}
             >
@@ -73,6 +80,7 @@ export default function VendorSidebar() {
                 <Icon size={18} />
               </span>
               {item.name}
+              {item.name === "Messages" && <UnreadBadge />}
             </Link>
           );
         })}

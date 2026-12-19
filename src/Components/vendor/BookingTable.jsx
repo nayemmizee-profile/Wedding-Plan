@@ -4,7 +4,13 @@ import { motion } from "framer-motion";
 import { CalendarDays, Check, Clock, Mail, MapPin, X } from "lucide-react";
 import Image from "next/image";
 
-export default function BookingTable({ bookings, onAction, processingId }) {
+export default function BookingTable({
+  bookings,
+  onAction,
+  onMessage,
+  unreadByUserId,
+  processingId,
+}) {
   if (!bookings.length) {
     return (
       <div className="rounded-2xl border border-dashed bg-white py-20 text-center">
@@ -98,34 +104,52 @@ export default function BookingTable({ bookings, onAction, processingId }) {
             </p>
           </div>
 
-          {booking.status === "pending" && (
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            {booking.status !== "pending" ? (
+              <p className="flex items-center gap-2 text-xs text-gray-400">
+                <Clock size={14} />
+                This booking has already been processed.
+              </p>
+            ) : (
+              <span />
+            )}
+
+            <div className="flex flex-wrap gap-3">
               <button
-                disabled={processingId === booking._id}
-                onClick={() => onAction(booking._id, "rejected")}
-                className="flex items-center gap-2 rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                onClick={() => onMessage?.(booking)}
+                className="relative flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
               >
-                <X size={17} />
-                Reject
+                Message Customer
+                {(unreadByUserId?.[booking.userId] || 0) > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
+                    {unreadByUserId[booking.userId]}
+                  </span>
+                )}
               </button>
 
-              <button
-                disabled={processingId === booking._id}
-                onClick={() => onAction(booking._id, "accepted")}
-                className="flex items-center gap-2 rounded-xl bg-[#A94F70] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#843B59] disabled:opacity-50"
-              >
-                <Check size={17} />
-                Accept
-              </button>
+              {booking.status === "pending" && (
+                <>
+                  <button
+                    disabled={processingId === booking._id}
+                    onClick={() => onAction(booking._id, "rejected")}
+                    className="flex items-center gap-2 rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <X size={17} />
+                    Reject
+                  </button>
+
+                  <button
+                    disabled={processingId === booking._id}
+                    onClick={() => onAction(booking._id, "accepted")}
+                    className="flex items-center gap-2 rounded-xl bg-[#A94F70] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#843B59] disabled:opacity-50"
+                  >
+                    <Check size={17} />
+                    Accept
+                  </button>
+                </>
+              )}
             </div>
-          )}
-
-          {booking.status !== "pending" && (
-            <p className="mt-4 flex items-center justify-end gap-2 text-xs text-gray-400">
-              <Clock size={14} />
-              This booking has already been processed.
-            </p>
-          )}
+          </div>
         </motion.div>
       ))}
     </div>

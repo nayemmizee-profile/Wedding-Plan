@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { vendorMenuItems } from "@/Components/vendor/VendorSidebar";
+import UnreadBadge from "@/Components/messages/UnreadBadge";
 
 export default function VendorHeader({ user }) {
   const pathname = usePathname();
@@ -73,6 +74,7 @@ export default function VendorHeader({ user }) {
 
               <Icon className="relative z-10" size={17} />
               <span className="relative z-10">{item.name}</span>
+              {item.name === "Messages" && <UnreadBadge />}
             </Link>
           );
         })}

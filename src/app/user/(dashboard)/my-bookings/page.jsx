@@ -4,9 +4,13 @@ import { motion } from "framer-motion";
 import { CalendarDays, Loader2, PackageOpen, Search } from "lucide-react";
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 function MyBookingsContent() {
+  const router = useRouter();
+
   const [bookings, setBookings] = useState([]);
+  const [unreadByVendor, setUnreadByVendor] = useState({});
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,6 +43,48 @@ function MyBookingsContent() {
 
     fetchBookings();
   }, []);
+
+  // Unread message counts per vendor (for the Message button badge)
+  useEffect(() => {
+    const loadUnread = async () => {
+      try {
+        const res = await fetch("/api/messages");
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          const map = {};
+          for (const conv of data.conversations || []) {
+            if (conv.otherUser?.id && conv.unreadCount > 0) {
+              map[conv.otherUser.id] =
+                (map[conv.otherUser.id] || 0) + conv.unreadCount;
+            }
+          }
+          setUnreadByVendor(map);
+        }
+      } catch {}
+    };
+    loadUnread();
+  }, []);
+
+  // Open (or create) a chat with this booking's vendor
+  const handleMessageVendor = async (booking) => {
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          receiverId: booking.vendorId,
+          serviceId: booking.serviceId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Could not open conversation");
+      }
+      router.push("/user/messages?conversationId=" + data.conversation._id);
+    } catch (err) {
+      setError(err.message || "Could not open conversation");
+    }
+  };
 
   // Search Bookings
   const filteredBookings = bookings.filter((booking) =>
@@ -209,6 +255,19 @@ function MyBookingsContent() {
                       ${booking.servicePrice ?? booking.price ?? 0}
                     </p>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleMessageVendor(booking)}
+                    className="relative mt-3 inline-flex w-fit items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50"
+                  >
+                    Message Vendor
+                    {(unreadByVendor[booking.vendorId] || 0) > 0 && (
+                      <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
+                        {unreadByVendor[booking.vendorId]}
+                      </span>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>

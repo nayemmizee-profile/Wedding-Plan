@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import UnreadBadge from "@/Components/messages/UnreadBadge";
 import { Bell, LogOut, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function UserHeader({ user }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
+              className={`relative flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                 active
                   ? "bg-rose-600 text-white shadow-lg shadow-rose-200"
                   : "text-gray-500 hover:bg-rose-50 hover:text-rose-600"
@@ -48,6 +49,7 @@ export default function UserHeader({ user }) {
             >
               <Icon size={17} />
               {item.name}
+              {item.name === "Messages" && <UnreadBadge />}
             </Link>
           );
         })}
