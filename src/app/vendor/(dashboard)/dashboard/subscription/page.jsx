@@ -119,10 +119,10 @@ export default function SubscriptionPage() {
   // FORMAT AMOUNT
   // ============================================
 
-  const formatAmount = (amount, currency = "BDT") => {
+  const formatAmount = (amount, currency = "USD") => {
     const normalizedCurrency = currency.toUpperCase();
 
-    return new Intl.NumberFormat("en-BD", {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: normalizedCurrency,
       maximumFractionDigits: 2,
@@ -332,7 +332,7 @@ export default function SubscriptionPage() {
                       <p className="text-base font-bold text-[#A94F70]">
                         {formatAmount(
                           transaction.amount,
-                          transaction.currency || "BDT",
+                          transaction.currency || "USD",
                         )}
                       </p>
 

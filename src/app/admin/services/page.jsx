@@ -221,7 +221,7 @@ export default function ManageServicesPage() {
                       <td className="px-5 py-4">{service.category}</td>
 
                       <td className="px-5 py-4 font-semibold">
-                        ৳{Number(service.price || 0).toLocaleString()}
+                        ${Number(service.price || 0).toLocaleString("en-US")}
                       </td>
 
                       <td className="px-5 py-4">{statusBadge(service)}</td>

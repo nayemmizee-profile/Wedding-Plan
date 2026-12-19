@@ -143,7 +143,7 @@ export default function ServiceForm() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Price (BDT)</label>
+          <label className="mb-2 block text-sm font-medium">Price (USD)</label>
           <input
             name="price"
             type="number"

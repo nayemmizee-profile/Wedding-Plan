@@ -342,9 +342,9 @@ export default function ServiceSection() {
                             </p>
 
                             <p className="mt-1 text-2xl font-bold text-[#244F42]">
-                              ৳
+                              $
                               {Number(service.price || 0).toLocaleString(
-                                "en-BD",
+                                "en-US",
                               )}
                             </p>
                           </div>

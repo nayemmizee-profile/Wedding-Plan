@@ -130,10 +130,10 @@ function VendorBookingContent() {
                   <p className="text-sm text-gray-500">{booking.userEmail}</p>
 
                   <p className="mt-1 font-semibold text-[#B77C83]">
-                    ৳
+                    $
                     {Number(
                       booking.servicePrice ?? booking.price ?? 0,
-                    ).toLocaleString("en-BD")}
+                    ).toLocaleString("en-US")}
                   </p>
                 </div>
               </div>

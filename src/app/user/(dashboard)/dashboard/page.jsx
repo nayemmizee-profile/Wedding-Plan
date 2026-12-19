@@ -469,7 +469,7 @@ export default function UserDashboardPage() {
 
                     <td className="px-6 py-5 text-sm font-bold text-rose-700">
                       {(booking.servicePrice ?? booking.price) != null
-                        ? `৳${Number(booking.servicePrice ?? booking.price).toLocaleString("en-BD")}`
+                        ? `$${Number(booking.servicePrice ?? booking.price).toLocaleString("en-US")}`
                         : "N/A"}
                     </td>
 

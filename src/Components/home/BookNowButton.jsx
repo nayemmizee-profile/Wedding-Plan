@@ -182,7 +182,7 @@ export default function BookNowButton({ service }) {
               </p>
 
               <p className="mt-1 font-semibold text-[#B77C83]">
-                ৳{Number(service.price).toLocaleString("en-BD")}
+                ${Number(service.price).toLocaleString("en-US")}
               </p>
             </div>
 

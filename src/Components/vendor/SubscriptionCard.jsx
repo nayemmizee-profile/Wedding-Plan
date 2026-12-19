@@ -41,7 +41,7 @@ export default function SubscriptionCard({
       </p>
 
       <div className="my-7">
-        <span className="text-4xl font-bold text-[#33232D]">৳{plan.price}</span>
+        <span className="text-4xl font-bold text-[#33232D]">${plan.price}</span>
 
         {premium && <span className="text-sm text-gray-400"> / month</span>}
       </div>
