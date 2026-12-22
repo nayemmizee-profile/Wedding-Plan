@@ -3,6 +3,7 @@
 import { authClient } from "@/lib/auth-client";
 import { CalendarDays, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
@@ -141,8 +142,9 @@ export default function BookNowButton({ service }) {
         Book Now
       </button>
 
-      {/* Booking Modal */}
-      {isOpen && (
+      {/* Booking Modal (portaled to body so transformed card ancestors cannot trap/clip the fixed overlay) */}
+      {isOpen &&
+        createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             {/* Close Button */}
@@ -220,7 +222,8 @@ export default function BookNowButton({ service }) {
               Your booking request will be reviewed by the service provider.
             </p>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

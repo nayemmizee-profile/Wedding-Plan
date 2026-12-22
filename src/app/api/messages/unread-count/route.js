@@ -1,6 +1,6 @@
 ﻿import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 const API_URL = (
   process.env.API_URL ||
@@ -9,6 +9,9 @@ const API_URL = (
 ).replace(/\/$/, "");
 
 export async function GET() {
+  // Keep OUTSIDE try...catch so Cache Components prerender bailout works
+  await connection();
+
   try {
     const session = await auth.api.getSession({
       headers: await headers(),

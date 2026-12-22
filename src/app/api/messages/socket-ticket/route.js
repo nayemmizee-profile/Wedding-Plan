@@ -2,11 +2,14 @@
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 // Issue a short-lived ticket the browser presents to the Socket.IO
 // server (the session cookie belongs to this origin, not the backend).
 export async function GET() {
+  // Keep OUTSIDE try...catch so Cache Components prerender bailout works
+  await connection();
+
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
