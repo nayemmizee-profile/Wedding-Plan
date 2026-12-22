@@ -15,6 +15,7 @@ export default function ProfilePage() {
   const user = session?.user;
 
   const [photo, setPhoto] = useState({ file: null, removed: false });
+  const [nameInput, setNameInput] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -24,6 +25,17 @@ export default function ProfilePage() {
       setSaving(true);
       setError("");
       setSuccess("");
+
+      const updates = {};
+
+      const trimmedName = (nameInput ?? user?.name ?? "").trim();
+
+      if (trimmedName !== (user?.name || "")) {
+        if (!trimmedName) {
+          throw new Error("Name cannot be empty");
+        }
+        updates.name = trimmedName;
+      }
 
       if (photo.file) {
         // Upload the cropped photo to ImgBB first
@@ -41,29 +53,26 @@ export default function ProfilePage() {
           throw new Error(uploadResult.message || "Photo upload failed");
         }
 
-        const { error: updateError } = await authClient.updateUser({
-          image: uploadResult.imageUrl,
-        });
-
-        if (updateError) {
-          throw new Error(updateError.message || "Photo update failed");
-        }
+        updates.image = uploadResult.imageUrl;
       } else if (photo.removed) {
-        const { error: updateError } = await authClient.updateUser({
-          image: "",
-        });
+        updates.image = "";
+      }
+
+      if (Object.keys(updates).length > 0) {
+        const { error: updateError } = await authClient.updateUser(updates);
 
         if (updateError) {
-          throw new Error(updateError.message || "Photo update failed");
+          throw new Error(updateError.message || "Profile update failed");
         }
       }
 
       setPhoto({ file: null, removed: false });
-      setSuccess("Profile photo updated successfully!");
+      setNameInput(null);
+      setSuccess("Profile updated successfully!");
 
       router.refresh();
     } catch (err) {
-      setError(err.message || "Failed to update profile photo");
+      setError(err.message || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -122,10 +131,10 @@ export default function ProfilePage() {
               />
               <input
                 type="text"
-                value={user?.name || ""}
+                value={nameInput ?? user?.name ?? ""}
+                onChange={(e) => setNameInput(e.target.value)}
                 placeholder="Your full name"
-                disabled
-                className="w-full rounded-xl border border-rose-100 bg-rose-50/50 py-3 pl-11 pr-4 text-sm text-gray-600 outline-none"
+                className="w-full rounded-xl border border-rose-100 py-3 pl-11 pr-4 text-sm text-gray-800 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
               />
             </div>
           </div>
@@ -153,8 +162,8 @@ export default function ProfilePage() {
           <div className="flex items-start gap-3 rounded-xl bg-rose-50 p-4">
             <ShieldCheck size={20} className="mt-0.5 shrink-0 text-rose-600" />
             <p className="text-xs leading-6 text-rose-800">
-              Your account information is protected. You can update or remove
-              your profile photo here; your name and email come from your
+              Your account information is protected. You can update your
+              name and profile photo here; your email comes from your
               sign-in account.
             </p>
           </div>

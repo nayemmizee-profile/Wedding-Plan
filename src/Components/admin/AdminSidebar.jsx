@@ -7,6 +7,7 @@ import {
   BriefcaseBusiness,
   LayoutDashboard,
   Users,
+  UserRound,
   Wallet,
 } from "lucide-react";
 
@@ -31,6 +32,11 @@ export const adminMenuItems = [
     href: "/admin/transactions",
     icon: Wallet,
   },
+  {
+    name: "Profile",
+    href: "/admin/profile",
+    icon: UserRound,
+  },
 ];
 
 export default function AdminSidebar() {
@@ -43,7 +49,7 @@ export default function AdminSidebar() {
   return (
     <>
       {/* Mobile bottom navigation (desktop links live in AdminHeader) */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-gray-100 bg-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-gray-100 bg-white md:hidden">
         {adminMenuItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);

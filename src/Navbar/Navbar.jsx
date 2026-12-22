@@ -246,7 +246,9 @@ function NavbarContent() {
                 <div className="absolute right-0 top-14 w-52 rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
                   <Link
                     href={
-                      accountType === "vendor"
+                      isAdmin
+                        ? "/admin/profile"
+                        : accountType === "vendor"
                         ? "/vendor/dashboard/profile"
                         : "/user/profile"
                     }
@@ -350,7 +352,9 @@ function NavbarContent() {
               <>
                 <Link
                   href={
-                    accountType === "vendor"
+                    isAdmin
+                      ? "/admin/profile"
+                      : accountType === "vendor"
                       ? "/vendor/dashboard/profile"
                       : "/user/profile"
                   }
